@@ -13,6 +13,10 @@ export const Colors = {
   white: "#FFFFFF",
   green: "#4F806A",
   danger: "#A03F50",
+
+  roseDark: "#fbb4d3",
+  peachDark: "#ffd3bb",
+  lavenderDark: "#d5bbf9",
 };
 
 export const Styles = StyleSheet.create({

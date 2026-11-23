@@ -16,6 +16,7 @@ import {
 } from "@/lib/dates";
 import { QueryKeys } from "@/lib/query-keys";
 import { Button, Card, Heading, Notice, Page, Section, Text } from "@/ui";
+import { CycleChart } from "@/ui/cycle-chart";
 import { IconButton } from "@/ui/icon-button";
 import { Colors, Styles } from "@/ui/theme";
 
@@ -93,6 +94,18 @@ export default function HomeScreen() {
         title={`${fa.home.helloPrefix}${user.name}${fa.home.helloSuffix}`}
       />
       <Card>
+        <View
+          style={{
+            alignItems: "center",
+            flexDirection: "row",
+            justifyContent: "center",
+          }}
+        >
+          <CycleChart
+            cycleLength={user.averageCycleDays}
+            periodDurationDays={user.periodDurationDays}
+          />
+        </View>
         <View
           style={{
             alignItems: "center",

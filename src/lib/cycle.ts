@@ -19,6 +19,22 @@ export type CycleEstimate = {
   isIrregular: boolean;
 };
 
+export type CycleDayPhase = "period" | "ovulation" | "pms" | "symptomFree";
+
+export function getCycleDayPhases(
+  cycleLength: number,
+  periodDurationDays: number,
+): CycleDayPhase[] {
+  return Array.from({ length: cycleLength }, (_, index) => {
+    const cycleDay = index + 1;
+    if (cycleDay <= periodDurationDays) return "period";
+    if (cycleDay >= cycleLength - 15 && cycleDay <= cycleLength - 11)
+      return "ovulation";
+    if (cycleDay >= cycleLength - 4) return "pms";
+    return "symptomFree";
+  });
+}
+
 export function estimateCycle(
   lastPeriodStart: string,
   today: string,

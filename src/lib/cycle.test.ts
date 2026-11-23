@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { estimateCycle } from "./cycle";
+import { estimateCycle, getCycleDayPhases } from "./cycle";
 
 const regular = {
   averageCycleDays: 28,
@@ -19,6 +19,34 @@ test("estimates cycle day, next period, ovulation, and phases", () => {
   assert.equal(result.periodDates.size, 5);
   assert.equal(result.predictedPeriodDates.size, 5);
   assert.equal(result.ovulationDates.has("2024-03-15"), true);
+});
+
+test("distributes typical cycle days into distinct phases", () => {
+  const phases = getCycleDayPhases(28, 5);
+  assert.equal(phases.length, 28);
+  assert.deepEqual(
+    ["period", "ovulation", "pms", "symptomFree"].map(
+      (phase) => phases.filter((day) => day === phase).length,
+    ),
+    [5, 5, 5, 13],
+  );
+  assert.equal(phases[0], "period");
+  assert.equal(phases[12], "ovulation");
+  assert.equal(phases[23], "pms");
+});
+
+test("gives period days priority when phases overlap in a short cycle", () => {
+  const phases = getCycleDayPhases(18, 5);
+  assert.deepEqual(phases.slice(0, 7), [
+    "period",
+    "period",
+    "period",
+    "period",
+    "period",
+    "ovulation",
+    "ovulation",
+  ]);
+  assert.equal(phases.length, 18);
 });
 
 test("keeps a missed period visible instead of rolling the estimate forward", () => {
