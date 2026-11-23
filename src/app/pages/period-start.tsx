@@ -7,6 +7,7 @@ import fa from "@/i18n/fa.json";
 import { refreshCycleNotifications } from "@/lib/cycle-notifications";
 import { toIsoDate } from "@/lib/dates";
 import { queryClient } from "@/lib/query";
+import { QueryKeys } from "@/lib/query-keys";
 import { Button, Card, DateField, Notice, Page, Toast } from "@/ui";
 import { IconButton } from "@/ui/icon-button";
 
@@ -19,8 +20,8 @@ export default function PeriodStartScreen() {
     mutationFn: () => addPeriodStart(date),
     onSuccess: async () => {
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["period-starts"] }),
-        queryClient.invalidateQueries({ queryKey: ["profile"] }),
+        queryClient.invalidateQueries({ queryKey: QueryKeys.periodStarts }),
+        queryClient.invalidateQueries({ queryKey: QueryKeys.profile }),
       ]);
       try {
         await refreshCycleNotifications();

@@ -15,6 +15,7 @@ import {
   toIsoDate,
   toPersianDigits,
 } from "@/lib/dates";
+import { QueryKeys } from "@/lib/query-keys";
 import {
   Button,
   Card,
@@ -66,7 +67,7 @@ export default function BloodPressureScreen() {
   const [entryDate, setEntryDate] = useState(toIsoDate());
   const [entryTime, setEntryTime] = useState(localTimeLabel(new Date()));
   const { data: entries = [] } = useQuery({
-    queryKey: ["blood-pressure-entries"],
+    queryKey: QueryKeys.bloodPressureEntries,
     queryFn: listBloodPressureEntries,
   });
 
@@ -103,7 +104,7 @@ export default function BloodPressureScreen() {
       setContext("none");
       setNote("");
       await queryClient.invalidateQueries({
-        queryKey: ["blood-pressure-entries"],
+        queryKey: QueryKeys.bloodPressureEntries,
       });
       Toast({ text: fa.common.saved });
     },
@@ -114,7 +115,9 @@ export default function BloodPressureScreen() {
       await deleteBloodPressureEntry(id);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["blood-pressure-entries"] });
+      queryClient.invalidateQueries({
+        queryKey: QueryKeys.bloodPressureEntries,
+      });
       setDeleteDialog({ id: deleteDialog.id, visible: false });
     },
   });

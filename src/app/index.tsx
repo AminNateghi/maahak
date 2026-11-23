@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Redirect } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
 import { getProfile } from "@/db/repository";
+import { QueryKeys } from "@/lib/query-keys";
 import { Colors } from "@/ui/theme";
 
 export default function IndexRoute() {
@@ -10,7 +11,7 @@ export default function IndexRoute() {
     isLoading,
     error,
   } = useQuery({
-    queryKey: ["profile"],
+    queryKey: QueryKeys.profile,
     queryFn: getProfile,
   });
 

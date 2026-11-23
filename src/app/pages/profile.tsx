@@ -16,6 +16,7 @@ import fa from "@/i18n/fa.json";
 import { formatMessage } from "@/i18n/format";
 import { refreshCycleNotifications } from "@/lib/cycle-notifications";
 import { jalaliDateLabel, toPersianDigits } from "@/lib/dates";
+import { QueryKeys } from "@/lib/query-keys";
 import {
   Button,
   Card,
@@ -95,7 +96,7 @@ export default function ProfileScreen() {
   });
 
   const { data: user } = useQuery({
-    queryKey: ["profile"],
+    queryKey: QueryKeys.profile,
     queryFn: getProfile,
   });
 
@@ -140,8 +141,8 @@ export default function ProfileScreen() {
       }),
     onSuccess: async () => {
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["profile"] }),
-        queryClient.invalidateQueries({ queryKey: ["weight-entries"] }),
+        queryClient.invalidateQueries({ queryKey: QueryKeys.profile }),
+        queryClient.invalidateQueries({ queryKey: QueryKeys.weightEntries }),
       ]);
       try {
         await refreshCycleNotifications();
@@ -156,7 +157,7 @@ export default function ProfileScreen() {
     mutationFn: (value: CycleNotificationSettings) =>
       updateCycleNotificationSettings(value),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["profile"] });
+      await queryClient.invalidateQueries({ queryKey: QueryKeys.profile });
       try {
         await refreshCycleNotifications();
       } catch (error) {

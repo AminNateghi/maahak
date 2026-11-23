@@ -14,6 +14,7 @@ import {
   toIsoDate,
   toPersianDigits,
 } from "@/lib/dates";
+import { QueryKeys } from "@/lib/query-keys";
 import { Button, Card, Heading, Notice, Page, Section, Text } from "@/ui";
 import { IconButton } from "@/ui/icon-button";
 import { Colors, Styles } from "@/ui/theme";
@@ -37,11 +38,11 @@ export default function HomeScreen() {
   }, [navigation, router]);
 
   const { data: user } = useQuery({
-    queryKey: ["profile"],
+    queryKey: QueryKeys.profile,
     queryFn: getProfile,
   });
   const { data: periodStarts = [] } = useQuery({
-    queryKey: ["period-starts"],
+    queryKey: QueryKeys.periodStarts,
     queryFn: listPeriodStarts,
   });
 

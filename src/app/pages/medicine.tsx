@@ -12,6 +12,7 @@ import {
   scheduleMedication,
 } from "@/lib/notifications";
 import { queryClient } from "@/lib/query";
+import { QueryKeys } from "@/lib/query-keys";
 import {
   Button,
   Card,
@@ -53,7 +54,7 @@ export default function MedicineScreen() {
   }, [navigation]);
 
   const { data: reminders = [] } = useQuery({
-    queryKey: ["medication-reminders"],
+    queryKey: QueryKeys.mediationReminders,
     queryFn: listReminders,
   });
   const addMutation = useMutation({
@@ -86,7 +87,7 @@ export default function MedicineScreen() {
     onSuccess: async () => {
       setMedication("");
       await queryClient.invalidateQueries({
-        queryKey: ["medication-reminders"],
+        queryKey: QueryKeys.mediationReminders,
       });
       Toast({ text: fa.common.saved });
     },
@@ -97,7 +98,7 @@ export default function MedicineScreen() {
       await deleteReminder(record.id);
     },
     onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["medication-reminders"] }),
+      queryClient.invalidateQueries({ queryKey: QueryKeys.mediationReminders }),
   });
 
   return (

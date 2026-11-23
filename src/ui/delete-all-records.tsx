@@ -7,6 +7,7 @@ import { formatMessage } from "@/i18n/format";
 import { cancelCycleNotifications } from "@/lib/cycle-notifications";
 import { cancelMedicationNotifications } from "@/lib/notifications";
 import { queryClient } from "@/lib/query";
+import { QueryKeys } from "@/lib/query-keys";
 import { Button } from "./button";
 import { Card } from "./card";
 import { ConfirmationDialog } from "./confirmation-dialog";
@@ -18,7 +19,7 @@ export default function DeleteAllRecords() {
   const [deleteDialog, setDeleteDialog] = useState<boolean>(false);
 
   const { data: reminders = [], isLoading: remindersLoading } = useQuery({
-    queryKey: ["medication-reminders"],
+    queryKey: QueryKeys.mediationReminders,
     queryFn: listReminders,
   });
 

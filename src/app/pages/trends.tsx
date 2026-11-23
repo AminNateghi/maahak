@@ -10,10 +10,10 @@ import {
   listWeightEntries,
   saveWeightEntry,
 } from "@/db/repository";
-import { weightEntries } from "@/db/schema";
 import fa from "@/i18n/fa.json";
 import { formatMessage } from "@/i18n/format";
 import { jalaliDateLabel, toIsoDate, toPersianDigits } from "@/lib/dates";
+import { QueryKeys } from "@/lib/query-keys";
 import {
   Button,
   Card,
@@ -41,11 +41,11 @@ export default function TrendsScreen() {
   const [weight, setWeight] = useState("");
   const [entryDate, setEntryDate] = useState(toIsoDate());
   const { data: entries = [] } = useQuery({
-    queryKey: ["weight-entries"],
+    queryKey: QueryKeys.weightEntries,
     queryFn: listWeightEntries,
   });
   const { data: user } = useQuery({
-    queryKey: ["profile"],
+    queryKey: QueryKeys.profile,
     queryFn: getProfile,
   });
 
@@ -58,7 +58,9 @@ export default function TrendsScreen() {
     },
     onSuccess: async () => {
       setWeight("");
-      await queryClient.invalidateQueries({ queryKey: ["weight-entries"] });
+      await queryClient.invalidateQueries({
+        queryKey: QueryKeys.weightEntries,
+      });
       Toast({ text: fa.common.saved });
     },
   });
@@ -68,7 +70,7 @@ export default function TrendsScreen() {
       await deleteWeight(id);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["weight-entries"] });
+      queryClient.invalidateQueries({ queryKey: QueryKeys.weightEntries });
       setDeleteDialog({ id: deleteDialog.id, visible: false });
     },
   });
@@ -165,7 +167,6 @@ export default function TrendsScreen() {
               })}
               <SvgText x="18" y="13" fill={Colors.muted} fontSize="10">
                 {max.toFixed(1)}
-                {/* <Text>kg</Text> */}
               </SvgText>
               <SvgText
                 x="18"

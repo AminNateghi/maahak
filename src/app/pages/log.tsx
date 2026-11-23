@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { getDailyLog, saveDailyLog } from "@/db/repository";
 import fa from "@/i18n/fa.json";
 import { toIsoDate } from "@/lib/dates";
+import { QueryKeys } from "@/lib/query-keys";
 import { type SymptomName, symptomGroups } from "@/lib/symptoms";
 import {
   Button,
@@ -30,15 +31,17 @@ export default function DailyLogScreen() {
   const [symptoms, setSymptoms] = useState<SymptomName[]>([]);
   const [note, setNote] = useState("");
   const { data: existing } = useQuery({
-    queryKey: ["daily-log", date],
+    queryKey: QueryKeys.dailyLogsByDate(date),
     queryFn: () => getDailyLog(date),
   });
   const saveMutation = useMutation({
     mutationFn: () => saveDailyLog({ logDate: date, mood, symptoms, note }),
     onSuccess: async () => {
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["daily-logs"] }),
-        queryClient.invalidateQueries({ queryKey: ["daily-log", date] }),
+        queryClient.invalidateQueries({ queryKey: QueryKeys.dailyLogs }),
+        queryClient.invalidateQueries({
+          queryKey: QueryKeys.dailyLogsByDate(date),
+        }),
       ]);
       Toast({ text: fa.log.savedMessage });
       router.navigate("/(tabs)/calendar");

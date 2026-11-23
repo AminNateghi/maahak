@@ -9,6 +9,7 @@ import { saveProfile } from "@/db/repository";
 import fa from "@/i18n/fa.json";
 import { refreshCycleNotifications } from "@/lib/cycle-notifications";
 import { addDays, toIsoDate } from "@/lib/dates";
+import { QueryKeys } from "@/lib/query-keys";
 import { healthConditions } from "@/lib/symptoms";
 import {
   Button,
@@ -118,9 +119,11 @@ export default function OnboardingScreen() {
         healthConditions: JSON.stringify(value.healthConditions),
         createdAt,
       });
-      await queryClient.invalidateQueries({ queryKey: ["profile"] });
-      await queryClient.invalidateQueries({ queryKey: ["period-starts"] });
-      await queryClient.invalidateQueries({ queryKey: ["weight-entries"] });
+      await queryClient.invalidateQueries({ queryKey: QueryKeys.profile });
+      await queryClient.invalidateQueries({ queryKey: QueryKeys.periodStarts });
+      await queryClient.invalidateQueries({
+        queryKey: QueryKeys.weightEntries,
+      });
       try {
         await refreshCycleNotifications();
       } catch (error) {
