@@ -67,6 +67,11 @@ export const Styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "600",
   },
+  labelDisabled: {
+    color: Colors.muted,
+    fontSize: 14,
+    fontWeight: "600",
+  },
   input: {
     minHeight: 48,
     borderWidth: 1,

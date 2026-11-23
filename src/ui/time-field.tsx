@@ -28,10 +28,12 @@ export function TimeField({
   label,
   value,
   onChange,
+  disabled = false,
 }: {
   label: string;
   value: string;
   onChange: (time: string) => void;
+  disabled?: boolean;
 }) {
   const currentTime = parseTime(value);
   if (!currentTime) {
@@ -48,13 +50,21 @@ export function TimeField({
 
   return (
     <View style={{ gap: 7 }}>
-      <Text style={Styles.label}>{label}</Text>
+      <Text style={disabled ? Styles.labelDisabled : Styles.label}>
+        {label}
+      </Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${toPersianDigits(formatTime(currentTime))}`}
         accessibilityHint={fa.timeWheel.accessibility}
+        accessibilityState={{ disabled }}
+        disabled={disabled}
         onPress={openWheel}
-        style={[Styles.input, { justifyContent: "center" }]}
+        style={[
+          Styles.input,
+          { justifyContent: "center" },
+          disabled && { opacity: 0.45 },
+        ]}
       >
         <Text style={{ color: Colors.ink }}>
           {toPersianDigits(formatTime(currentTime))}

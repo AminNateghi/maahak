@@ -17,6 +17,7 @@ export async function refreshCycleNotifications(): Promise<void> {
 
   const user = await getProfile();
   if (!user) return;
+  if (!user.cycleNotificationsEnabled) return;
 
   const [lastPeriod] = await listPeriodStarts();
   if (!lastPeriod) return;
@@ -35,6 +36,21 @@ export async function refreshCycleNotifications(): Promise<void> {
   );
   if (!estimate) return;
 
+  const reminders = buildCycleReminders(
+    estimate,
+    user.averageCycleDays,
+    new Date(),
+    cyclesToSchedule,
+    {
+      notifyPeriodDayBefore: user.notifyPeriodDayBefore,
+      notifyPeriodDayOf: user.notifyPeriodDayOf,
+      notifyPmsDayBefore: user.notifyPmsDayBefore,
+      notifyPmsDayOf: user.notifyPmsDayOf,
+    },
+    user.cycleReminderTime,
+  );
+  if (!reminders.length) return;
+
   const permission = await Notifications.getPermissionsAsync();
   const requested = permission.granted
     ? permission
@@ -43,13 +59,6 @@ export async function refreshCycleNotifications(): Promise<void> {
     throw new Error(fa.notifications.permissionDenied);
   }
   await configureAndroidChannel();
-
-  const reminders = buildCycleReminders(
-    estimate,
-    user.averageCycleDays,
-    new Date(),
-    cyclesToSchedule,
-  );
 
   for (const reminder of reminders) {
     await Notifications.scheduleNotificationAsync({

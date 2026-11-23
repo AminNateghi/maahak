@@ -1,6 +1,7 @@
 import fa from "@/i18n/fa.json";
 import type { CycleEstimate } from "./cycle";
 import { addDays } from "./dates";
+import { parseTime } from "./time";
 
 export type CyclePhase = "period" | "pms";
 export type CycleTiming = "tomorrow" | "today";
@@ -15,19 +16,48 @@ export type CycleReminder = CycleMessageKey & {
   at: Date;
 };
 
-export const cycleReminderHour = 7;
-export const cycleReminderMinute = 30;
+export type CycleReminderSettings = {
+  notifyPeriodDayBefore: boolean;
+  notifyPeriodDayOf: boolean;
+  notifyPmsDayBefore: boolean;
+  notifyPmsDayOf: boolean;
+};
 
-const cycleReminderTime = `${String(cycleReminderHour).padStart(2, "0")}:${String(
-  cycleReminderMinute,
-).padStart(2, "0")}:00`;
+export const defaultCycleReminderSettings: CycleReminderSettings = {
+  notifyPeriodDayBefore: true,
+  notifyPeriodDayOf: true,
+  notifyPmsDayBefore: true,
+  notifyPmsDayOf: true,
+};
+
+export function isCycleReminderEnabled(
+  settings: CycleReminderSettings,
+  phase: CyclePhase,
+  timing: CycleTiming,
+): boolean {
+  if (phase === "period") {
+    return timing === "tomorrow"
+      ? settings.notifyPeriodDayBefore
+      : settings.notifyPeriodDayOf;
+  }
+  return timing === "tomorrow"
+    ? settings.notifyPmsDayBefore
+    : settings.notifyPmsDayOf;
+}
+
+export const defaultCycleReminderTime = "07:30";
 
 export function buildCycleReminders(
   estimate: CycleEstimate,
   averageCycleDays: number,
   now: Date,
   cycleCount = 6,
+  settings: CycleReminderSettings = defaultCycleReminderSettings,
+  reminderTime = defaultCycleReminderTime,
 ): CycleReminder[] {
+  const time = parseTime(reminderTime)
+    ? reminderTime
+    : defaultCycleReminderTime;
   const reminders: CycleReminder[] = [];
   for (let index = 0; index < cycleCount; index++) {
     const periodStart = addDays(
@@ -42,9 +72,10 @@ export function buildCycleReminders(
 
     for (const event of events) {
       for (const timing of ["tomorrow", "today"] as const) {
+        if (!isCycleReminderEnabled(settings, event.phase, timing)) continue;
         const day =
           timing === "tomorrow" ? addDays(event.date, -1) : event.date;
-        const at = new Date(`${day}T${cycleReminderTime}`);
+        const at = new Date(`${day}T${time}:00`);
         if (at.getTime() > now.getTime()) {
           reminders.push({ ...event, timing, date: event.date, at });
         }

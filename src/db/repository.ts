@@ -7,10 +7,21 @@ import {
   dailyLogs,
   medicationReminders,
   type NewProfile,
+  type Profile,
   periodStarts,
   profile,
   weightEntries,
 } from "./schema";
+
+export type CycleNotificationSettings = Pick<
+  Profile,
+  | "cycleNotificationsEnabled"
+  | "cycleReminderTime"
+  | "notifyPeriodDayBefore"
+  | "notifyPeriodDayOf"
+  | "notifyPmsDayBefore"
+  | "notifyPmsDayOf"
+>;
 
 export async function getProfile() {
   const [row] = await db.select().from(profile).limit(1);
@@ -43,6 +54,19 @@ export async function saveProfile(value: Omit<NewProfile, "id">) {
         target: weightEntries.entryDate,
         set: { weightKg: value.initialWeightKg, createdAt: value.createdAt },
       });
+  });
+}
+
+export async function updateCycleNotificationSettings(
+  value: CycleNotificationSettings,
+) {
+  await db.transaction(async (tx) => {
+    const [current] = await tx.select().from(profile).limit(1);
+    if (!current) {
+      throw new Error("Profile not found");
+    }
+
+    await tx.update(profile).set(value).where(eq(profile.id, current.id));
   });
 }
 

@@ -3,6 +3,7 @@ import test from "node:test";
 import { type CycleEstimate, estimateCycle } from "./cycle";
 import {
   buildCycleReminders,
+  defaultCycleReminderSettings,
   getCycleMessageKey,
   getCycleMessages,
 } from "./cycle-reminders";
@@ -73,6 +74,62 @@ test("schedules reminders for the following predicted cycles too", () => {
         phase === "period" && timing === "today" && date === "2024-04-26",
     ),
   );
+});
+
+test("only schedules reminders enabled in settings", () => {
+  const reminders = buildCycleReminders(
+    regularEstimate(),
+    regular.averageCycleDays,
+    new Date("2024-03-20T00:00:00"),
+    1,
+    {
+      notifyPeriodDayBefore: true,
+      notifyPeriodDayOf: false,
+      notifyPmsDayBefore: false,
+      notifyPmsDayOf: true,
+    },
+  );
+
+  assert.deepEqual(
+    reminders
+      .map(({ phase, timing, date }) => `${phase}:${timing}:${date}`)
+      .sort(),
+    ["period:tomorrow:2024-03-29", "pms:today:2024-03-24"],
+  );
+});
+
+test("schedules no reminders when every option is disabled", () => {
+  const reminders = buildCycleReminders(
+    regularEstimate(),
+    regular.averageCycleDays,
+    new Date("2024-03-20T00:00:00"),
+    1,
+    {
+      notifyPeriodDayBefore: false,
+      notifyPeriodDayOf: false,
+      notifyPmsDayBefore: false,
+      notifyPmsDayOf: false,
+    },
+  );
+
+  assert.equal(reminders.length, 0);
+});
+
+test("schedules reminders at the selected time", () => {
+  const reminders = buildCycleReminders(
+    regularEstimate(),
+    regular.averageCycleDays,
+    new Date("2024-03-20T00:00:00"),
+    1,
+    defaultCycleReminderSettings,
+    "08:15",
+  );
+
+  assert.equal(reminders.length, 4);
+  for (const reminder of reminders) {
+    assert.equal(reminder.at.getHours(), 8);
+    assert.equal(reminder.at.getMinutes(), 15);
+  }
 });
 
 test("picks the relevant message for the current cycle day", () => {

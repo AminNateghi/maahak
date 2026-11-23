@@ -7,6 +7,7 @@ export * from "./heading";
 export * from "./notice";
 export * from "./page";
 export * from "./section";
+export * from "./switch-row";
 export * from "./text";
 export * from "./theme";
 export * from "./time-field";

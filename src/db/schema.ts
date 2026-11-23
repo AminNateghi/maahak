@@ -13,6 +13,26 @@ export const profile = sqliteTable("profile", {
   premenstrualExperience: text("premenstrual_experience").notNull(),
   pregnancyIntent: text("pregnancy_intent").notNull(),
   healthConditions: text("health_conditions").notNull(),
+  cycleNotificationsEnabled: integer("cycle_notifications_enabled", {
+    mode: "boolean",
+  })
+    .notNull()
+    .default(true),
+  notifyPeriodDayBefore: integer("notify_period_day_before", {
+    mode: "boolean",
+  })
+    .notNull()
+    .default(true),
+  notifyPeriodDayOf: integer("notify_period_day_of", { mode: "boolean" })
+    .notNull()
+    .default(true),
+  notifyPmsDayBefore: integer("notify_pms_day_before", { mode: "boolean" })
+    .notNull()
+    .default(true),
+  notifyPmsDayOf: integer("notify_pms_day_of", { mode: "boolean" })
+    .notNull()
+    .default(true),
+  cycleReminderTime: text("cycle_reminder_time").notNull().default("07:30"),
   createdAt: text("created_at").notNull(),
 });
 

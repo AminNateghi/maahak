@@ -1,0 +1,1 @@
+ALTER TABLE `profile` ADD `cycle_reminder_time` text DEFAULT '07:30' NOT NULL;
