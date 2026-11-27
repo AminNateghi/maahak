@@ -81,6 +81,29 @@ export default function TabLayout() {
           ),
         }}
       />
+      <Tabs.Screen
+        name="share"
+        options={{
+          tabBarLabel: ({ focused }) => (
+            <Text
+              style={{
+                fontSize: 12,
+                fontWeight: focused ? "bold" : "light",
+                color: focused ? Colors.primaryDark : Colors.muted,
+              }}
+            >
+              {fa.tabs.calendar}
+            </Text>
+          ),
+          tabBarIcon: ({ color, size, focused }) => (
+            <CalendarIcon
+              size={size}
+              strokeWidth={focused ? 2 : 1}
+              color={focused ? Colors.primaryDark : Colors.muted}
+            />
+          ),
+        }}
+      />
     </Tabs>
   );
 }
