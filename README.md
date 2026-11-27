@@ -47,3 +47,9 @@ pnpm android
 - برای تولید مایگریشن‌ها: `pnpm db:generate`
 - بررسی TypeScript: `pnpm typecheck`
 - تست‌های برنامه: `pnpm test`
+
+# دانلود
+
+<a href='https://github.com/AminNateghi/maahak/releases/latest'><img height=70 alt='Get it on GitHub' src='./assets/github.png'/></a>
+<a href='https://cafebazaar.ir/app/xyz.nateghi.maahak'><img height=70 alt='Get it on CafeBazaar' src='./assets/cafebazaar.png'/></a>
+<a href='https://myket.ir/app/xyz.nateghi.maahak'><img height=70 alt='Get it on Myket' src='./assets/myket.png'/></a>
