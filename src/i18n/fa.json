@@ -5,7 +5,40 @@
   "digits": "۰۱۲۳۴۵۶۷۸۹",
   "tabs": {
     "home": "امروز",
-    "calendar": "تقویم"
+    "calendar": "تقویم",
+    "share": "پارتنر"
+  },
+  "share": {
+    "title": "پیام و تصویرت رو بساز",
+    "figure": "تصویر",
+    "message": "پیغام",
+    "background": "پس‌زمینه",
+    "textColor": "رنگ متن",
+    "messages": [
+      "بهم زنگ بزن الان",
+      "عزیزم پریود شدم",
+      "برام شکولات بخر زود تند سریع",
+      "هوامو داشته باش خسته‌ام"
+    ],
+    "customMessage": "پیام دلخواهت رو بنویس",
+    "messagePlaceholder": "پیامت رو اینجا بنویس",
+    "backgroundColors": [
+      "صورتی",
+      "هلویی",
+      "یاسی",
+      "سفید",
+      "زرشکی"
+    ],
+    "textColors": [
+      "تیره",
+      "صورتی تیره",
+      "قرمز",
+      "سفید"
+    ],
+    "shareButton": "ارسال به پارتنر",
+    "dialogTitle": "مقصد عکس انتخاب کن",
+    "sharingUnavailable": "اشتراک‌گذاری در این دستگاه در دسترس نیست",
+    "sharingFailed": "اشتراک‌گذاری تصویر انجام نشد. دوباره تلاش کن."
   },
   "drawer": {
     "profile": "پروفایل",
@@ -340,7 +373,7 @@
     "logDaily": "ثبت حس و حال امروز",
     "startPeriodPrompt": "اگه پریود شدی",
     "startPeriodButton": "پریود شدم",
-    "cycleMessageTitle": "یادآوری مهربون"
+    "cycleMessageTitle": "یادآوری"
   },
   "cycleMessages": {
     "period": {

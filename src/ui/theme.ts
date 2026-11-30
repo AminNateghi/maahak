@@ -16,7 +16,7 @@ export const Colors = {
 
   roseDark: "#fbb4d3",
   peachDark: "#ffd3bb",
-  lavenderDark: "#d5bbf9",
+  lavenderDark: "#bbdbf9",
 };
 
 export const Styles = StyleSheet.create({
