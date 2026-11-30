@@ -52,7 +52,7 @@ export default function MenuScreen() {
           <MenuItem
             title={fa.drawer.weight}
             description={fa.drawer.weightPrompt}
-            onPress={() => router.navigate("/pages/trends")}
+            onPress={() => router.navigate("/pages/weight")}
           />
           <MenuItem
             title={fa.drawer.bloodPressure}

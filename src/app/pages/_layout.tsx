@@ -26,8 +26,9 @@ export default function TabLayout() {
       <Tabs.Screen name="log" />
       <Tabs.Screen name="medicine" />
       <Tabs.Screen name="period-start" />
+      <Tabs.Screen name="period-end" />
       <Tabs.Screen name="profile" />
-      <Tabs.Screen name="trends" />
+      <Tabs.Screen name="weight" />
       <Tabs.Screen name="blood-pressure" />
       <Tabs.Screen name="about" />
       <Tabs.Screen name="changelog" />

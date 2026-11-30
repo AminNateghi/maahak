@@ -142,6 +142,10 @@ export function daysBetween(start: string, end: string): number {
   return dayjs(end).startOf("day").diff(dayjs(start).startOf("day"), "day");
 }
 
+export function inclusiveDaysBetween(start: string, end: string): number {
+  return daysBetween(start, end) + 1;
+}
+
 export function startOfMonth(value: ConfigType = new Date()): string {
   return dayjs(value).startOf("month").format("YYYY-MM-DD");
 }

@@ -1,6 +1,7 @@
 import dayjs from "dayjs";
 import { desc, eq } from "drizzle-orm";
-import { toIsoDate } from "@/lib/dates";
+import fa from "@/i18n/fa.json";
+import { inclusiveDaysBetween, parseIsoDate, toIsoDate } from "@/lib/dates";
 import { db } from "./client";
 import {
   bloodPressureEntries,
@@ -21,6 +22,8 @@ export type CycleNotificationSettings = Pick<
   | "notifyPeriodDayOf"
   | "notifyPmsDayBefore"
   | "notifyPmsDayOf"
+  | "hygieneReminderEnabled"
+  | "hygieneReminderIntervalHours"
 >;
 
 export async function getProfile() {
@@ -118,6 +121,40 @@ export async function addPeriodStart(startDate: string) {
   });
 }
 
+export async function endPeriod(endDate: string) {
+  await db.transaction(async (tx) => {
+    const [current] = await tx
+      .select()
+      .from(periodStarts)
+      .orderBy(desc(periodStarts.startDate))
+      .limit(1);
+    if (!current) throw new Error("No period start has been recorded");
+    if (current.endDate) throw new Error(fa.periodEnd.alreadyEnded);
+
+    const startDate = dayjs(current.startDate).format("YYYY-MM-DD");
+    const parsedEndDate = parseIsoDate(endDate);
+    if (!parsedEndDate || endDate > toIsoDate()) {
+      throw new Error(fa.periodEnd.invalidDate);
+    }
+    const durationDays = inclusiveDaysBetween(startDate, endDate);
+    if (durationDays < 1 || durationDays > 10) {
+      throw new Error(fa.periodEnd.durationRange);
+    }
+
+    await tx
+      .update(periodStarts)
+      .set({ endDate })
+      .where(eq(periodStarts.id, current.id));
+    const [currentProfile] = await tx.select().from(profile).limit(1);
+    if (currentProfile) {
+      await tx
+        .update(profile)
+        .set({ periodDurationDays: durationDays })
+        .where(eq(profile.id, currentProfile.id));
+    }
+  });
+}
+
 export async function listDailyLogs() {
   return db.select().from(dailyLogs).orderBy(desc(dailyLogs.logDate)).all();
 }
@@ -135,6 +172,7 @@ export async function saveDailyLog(input: {
   logDate: string;
   mood: string;
   symptoms: string[];
+  symptomIntensity: number;
   note: string;
 }) {
   const existing = await getDailyLog(input.logDate);

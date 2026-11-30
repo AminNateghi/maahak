@@ -1,12 +1,19 @@
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import { db } from "@/db/client";
 import { listReminders, updateReminderNotifications } from "@/db/repository";
-import { type MedicationReminder, medicationReminders } from "@/db/schema";
+import {
+  type MedicationReminder,
+  medicationReminders,
+  periodStarts,
+  profile,
+} from "@/db/schema";
 import fa from "@/i18n/fa.json";
+import { toIsoDate } from "./dates";
 
 const channelId = "medications";
+const hygieneChannelId = "hygiene-reminders";
 type Dose = { id: string; at: string };
 const dosesToSchedule = 60;
 const refreshThreshold = 15;
@@ -74,6 +81,117 @@ export async function refreshMedicationNotifications() {
     if (!reminder.enabled) continue;
     await refreshOneReminder(reminder, activeIds);
   }
+}
+
+export async function refreshHygieneReminderNotifications(): Promise<void> {
+  if (Platform.OS === "web") return;
+
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  const existing = scheduled.filter(
+    (notification) => notification.content.data?.hygieneReminder === true,
+  );
+  const [user] = await db.select().from(profile).limit(1);
+  const [latestPeriod] = await db
+    .select()
+    .from(periodStarts)
+    .orderBy(desc(periodStarts.startDate))
+    .limit(1);
+  const isPeriodActive =
+    !!latestPeriod &&
+    !latestPeriod.endDate &&
+    toIsoDate(latestPeriod.startDate) <= toIsoDate();
+
+  if (!user?.hygieneReminderEnabled || !isPeriodActive) {
+    await cancelHygieneReminderNotifications();
+    return;
+  }
+  const intervalHours = user.hygieneReminderIntervalHours;
+  if (![2, 3, 4, 6].includes(intervalHours)) {
+    throw new Error(fa.notifications.invalidHygieneInterval);
+  }
+  const expectedSeconds = intervalHours * 60 * 60;
+  const configuredNotification = existing.find((notification) => {
+    const { trigger } = notification;
+    return (
+      trigger !== null &&
+      "type" in trigger &&
+      trigger.type ===
+        Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL &&
+      "seconds" in trigger &&
+      trigger.seconds === expectedSeconds &&
+      "repeats" in trigger &&
+      trigger.repeats
+    );
+  });
+  if (configuredNotification) {
+    await cancelHygieneReminderNotificationRequests(
+      existing.filter(
+        (notification) =>
+          notification.identifier !== configuredNotification.identifier,
+      ),
+    );
+    return;
+  }
+  await cancelHygieneReminderNotificationRequests(existing);
+
+  const permission = await Notifications.getPermissionsAsync();
+  const requested = permission.granted
+    ? permission
+    : await Notifications.requestPermissionsAsync();
+  if (!requested.granted) {
+    throw new Error(fa.notifications.permissionDenied);
+  }
+  await Notifications.setNotificationChannelAsync(hygieneChannelId, {
+    name: fa.notifications.hygieneChannel,
+    importance: Notifications.AndroidImportance.DEFAULT,
+    vibrationPattern: [0, 200],
+    sound: null,
+  });
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: fa.notifications.title,
+      body: fa.notifications.hygieneBody,
+      data: { hygieneReminder: true },
+      sound: false,
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+      seconds: intervalHours * 60 * 60,
+      repeats: true,
+      channelId: hygieneChannelId,
+    },
+  });
+}
+
+export async function cancelHygieneReminderNotifications(): Promise<void> {
+  if (Platform.OS === "web") return;
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  await cancelHygieneReminderNotificationRequests(
+    scheduled.filter(
+      (notification) => notification.content.data?.hygieneReminder === true,
+    ),
+  );
+  const presented = await Notifications.getPresentedNotificationsAsync();
+  await Promise.all(
+    presented
+      .filter(
+        (notification) =>
+          notification.request.content.data?.hygieneReminder === true,
+      )
+      .map((notification) =>
+        Notifications.dismissNotificationAsync(notification.request.identifier),
+      ),
+  );
+}
+
+async function cancelHygieneReminderNotificationRequests(
+  notifications: Notifications.NotificationRequest[],
+) {
+  await Promise.all(
+    notifications.map((notification) =>
+      Notifications.cancelScheduledNotificationAsync(notification.identifier),
+    ),
+  );
 }
 
 async function refreshOneReminder(

@@ -53,7 +53,7 @@ export default function TrendsScreen() {
     mutationFn: async () => {
       const parsed = Number(weight);
       if (!Number.isFinite(parsed) || parsed < 20 || parsed > 300)
-        throw new Error(fa.trends.weightRange);
+        throw new Error(fa.weight.weightRange);
       await saveWeightEntry(entryDate, parsed);
     },
     onSuccess: async () => {
@@ -77,7 +77,7 @@ export default function TrendsScreen() {
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      title: fa.trends.title,
+      title: fa.weight.title,
       headerTitleAlign: "center",
       tabBarStyle: {
         display: "none",
@@ -114,9 +114,9 @@ export default function TrendsScreen() {
 
   return (
     <Page>
-      <Notice tone="description">{fa.trends.subtitle}</Notice>
+      <Notice tone="description">{fa.weight.subtitle}</Notice>
       <Card>
-        <Text style={Styles.sectionTitle}>{fa.trends.chart}</Text>
+        <Text style={Styles.sectionTitle}>{fa.weight.chart}</Text>
         {entries.length ? (
           <>
             <Svg
@@ -165,16 +165,23 @@ export default function TrendsScreen() {
                   />
                 );
               })}
-              <SvgText x="18" y="13" fill={Colors.muted} fontSize="10">
-                {max.toFixed(1)}
+              <SvgText
+                x="18"
+                y="13"
+                fill={Colors.muted}
+                fontSize="10"
+                fontFamily="Vazirmatn"
+              >
+                {toPersianDigits(max.toFixed(1))}
               </SvgText>
               <SvgText
                 x="18"
                 y={chartHeight - 34}
                 fill={Colors.muted}
                 fontSize="10"
+                fontFamily="Vazirmatn"
               >
-                {min.toFixed(1)}
+                {toPersianDigits(min.toFixed(1))}
                 <Text>kg</Text>
               </SvgText>
             </Svg>
@@ -183,25 +190,25 @@ export default function TrendsScreen() {
                 color: change > 0 ? Colors.danger : Colors.green,
               }}
             >
-              {formatMessage(fa.trends.change, {
+              {formatMessage(fa.weight.change, {
                 change: `${toPersianDigits(change.toFixed(1))}${change > 0 ? "+" : ""}`,
               })}
             </Text>
           </>
         ) : (
-          <Text style={Styles.subtitle}>{fa.trends.noEntries}</Text>
+          <Text style={Styles.subtitle}>{fa.weight.noEntries}</Text>
         )}
       </Card>
       <Card>
-        <Text style={Styles.sectionTitle}>{fa.trends.addToday}</Text>
+        <Text style={Styles.sectionTitle}>{fa.weight.addToday}</Text>
         <DateField
-          label={fa.trends.date}
+          label={fa.weight.date}
           value={entryDate}
           onChange={setEntryDate}
           maximumDate={new Date()}
         />
         <Field
-          label={fa.trends.weight}
+          label={fa.weight.weight}
           value={weight}
           onChangeText={setWeight}
           keyboardType="decimal-pad"
@@ -211,7 +218,7 @@ export default function TrendsScreen() {
           title={
             addMutation.isPending
               ? fa.common.saving
-              : `${fa.trends.saveWeight}  ${jalaliDateLabel(new Date(`${entryDate}T12:00:00`), "D MMMM")}`
+              : `${fa.weight.saveWeight}  ${jalaliDateLabel(new Date(`${entryDate}T12:00:00`), "D MMMM")}`
           }
           onPress={() => addMutation.mutate()}
           disabled={addMutation.isPending || !weight}
@@ -223,8 +230,8 @@ export default function TrendsScreen() {
         ) : null}
       </Card>
       <Card>
-        <Text style={Styles.sectionTitle}>{fa.trends.history}</Text>
-        {entries.length === 0 && <Text>{fa.trends.noEntries}</Text>}
+        <Text style={Styles.sectionTitle}>{fa.weight.history}</Text>
+        {entries.length === 0 && <Text>{fa.weight.noEntries}</Text>}
         {entries
           .slice()
           .reverse()
@@ -258,10 +265,10 @@ export default function TrendsScreen() {
             </View>
           ))}
       </Card>
-      <Notice tone="neutral">{fa.trends.weightDisclaimer}</Notice>
+      <Notice tone="neutral">{fa.weight.weightDisclaimer}</Notice>
       <ConfirmationDialog
         visible={deleteDialog.visible}
-        message={fa.trends.deleteMessage}
+        message={fa.weight.deleteMessage}
         onConfirm={() => removeMutation.mutate(deleteDialog.id)}
         onCancel={() =>
           setDeleteDialog({ id: deleteDialog.id, visible: false })

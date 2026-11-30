@@ -33,12 +33,21 @@ export const profile = sqliteTable("profile", {
     .notNull()
     .default(true),
   cycleReminderTime: text("cycle_reminder_time").notNull().default("07:30"),
+  hygieneReminderEnabled: integer("hygiene_reminder_enabled", {
+    mode: "boolean",
+  })
+    .notNull()
+    .default(false),
+  hygieneReminderIntervalHours: integer("hygiene_reminder_interval_hours")
+    .notNull()
+    .default(4),
   createdAt: text("created_at").notNull(),
 });
 
 export const periodStarts = sqliteTable("period_starts", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   startDate: integer("start_date", { mode: "timestamp" }).notNull(),
+  endDate: text("end_date"),
   createdAt: text("created_at").notNull(),
 });
 
@@ -47,6 +56,7 @@ export const dailyLogs = sqliteTable("daily_logs", {
   logDate: text("log_date").notNull().unique(),
   mood: text("mood").notNull(),
   symptoms: text("symptoms").notNull(),
+  symptomIntensity: integer("symptom_intensity"),
   note: text("note").notNull().default(""),
   createdAt: text("created_at").notNull(),
 });

@@ -5,6 +5,7 @@ import {
   addJalaliMonthsStart,
   addMonthsStart,
   daysBetween,
+  inclusiveDaysBetween,
   jalaliDateLabel,
   jalaliDayNumber,
   jalaliDaysInMonth,
@@ -22,6 +23,11 @@ test("adds calendar days across month and year boundaries", () => {
 
 test("counts days using ISO calendar dates", () => {
   assert.equal(daysBetween("2024-02-28", "2024-03-01"), 2);
+});
+
+test("counts both the first and last period days", () => {
+  assert.equal(inclusiveDaysBetween("2024-03-01", "2024-03-01"), 1);
+  assert.equal(inclusiveDaysBetween("2024-03-01", "2024-03-05"), 5);
 });
 
 test("rejects malformed ISO dates", () => {

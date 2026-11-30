@@ -6,6 +6,7 @@ import { addPeriodStart } from "@/db/repository";
 import fa from "@/i18n/fa.json";
 import { refreshCycleNotifications } from "@/lib/cycle-notifications";
 import { toIsoDate } from "@/lib/dates";
+import { refreshHygieneReminderNotifications } from "@/lib/notifications";
 import { queryClient } from "@/lib/query";
 import { QueryKeys } from "@/lib/query-keys";
 import { Button, Card, DateField, Notice, Page, Toast } from "@/ui";
@@ -23,12 +24,28 @@ export default function PeriodStartScreen() {
         queryClient.invalidateQueries({ queryKey: QueryKeys.periodStarts }),
         queryClient.invalidateQueries({ queryKey: QueryKeys.profile }),
       ]);
+      let reminderRefreshFailed = false;
       try {
         await refreshCycleNotifications();
       } catch (error) {
         console.error("Could not refresh cycle notifications", error);
+        reminderRefreshFailed = true;
       }
-      Toast({ text: fa.log.periodSavedMessage });
+      try {
+        await refreshHygieneReminderNotifications();
+      } catch (error) {
+        console.error(
+          "Could not refresh hygiene reminder notifications",
+          error,
+        );
+        reminderRefreshFailed = true;
+      }
+      Toast({
+        text: reminderRefreshFailed
+          ? fa.log.periodSavedReminderWarning
+          : fa.log.periodSavedMessage,
+        type: reminderRefreshFailed ? "warning" : "success",
+      });
       router.navigate("/(tabs)");
     },
   });

@@ -193,6 +193,19 @@ export default function HomeScreen() {
           )
         : null}
 
+      {periodStarts[0] &&
+      !periodStarts[0].endDate &&
+      daysBetween(toIsoDate(periodStarts[0].startDate), today) >= 0 ? (
+        <Card>
+          <Text style={Styles.subtitle}>{fa.home.endPeriodPrompt}</Text>
+          <Button
+            title={fa.home.endPeriodButton}
+            secondary
+            onPress={() => router.push("/pages/period-end")}
+          />
+        </Card>
+      ) : null}
+
       {lateBy > 0 ? (
         <Notice tone="warning">{fa.home.latePregnancyNotice}</Notice>
       ) : (

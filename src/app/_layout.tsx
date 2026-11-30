@@ -15,7 +15,10 @@ import { db } from "@/db/client";
 import migrations from "@/db/migrations/migrations";
 import fa from "@/i18n/fa.json";
 import { refreshCycleNotifications } from "@/lib/cycle-notifications";
-import { refreshMedicationNotifications } from "@/lib/notifications";
+import {
+  refreshHygieneReminderNotifications,
+  refreshMedicationNotifications,
+} from "@/lib/notifications";
 import { queryClient } from "@/lib/query";
 import { Text, Toast } from "@/ui";
 import { Colors } from "@/ui/theme";
@@ -45,6 +48,9 @@ export default function RootLayout() {
     });
     refreshCycleNotifications().catch((error: unknown) => {
       console.error("Could not refresh cycle notifications", error);
+    });
+    refreshHygieneReminderNotifications().catch((error: unknown) => {
+      console.error("Could not refresh hygiene reminder notifications", error);
     });
   }, [migration.success]);
 

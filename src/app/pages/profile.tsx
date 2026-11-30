@@ -16,6 +16,7 @@ import fa from "@/i18n/fa.json";
 import { formatMessage } from "@/i18n/format";
 import { refreshCycleNotifications } from "@/lib/cycle-notifications";
 import { jalaliDateLabel, toPersianDigits } from "@/lib/dates";
+import { refreshHygieneReminderNotifications } from "@/lib/notifications";
 import { QueryKeys } from "@/lib/query-keys";
 import {
   Button,
@@ -63,7 +64,7 @@ const editSchema = z.object({
     .regex(/^\d+(\.\d+)?$/, fa.onboarding.validation.weightNumber)
     .transform(Number)
     .pipe(
-      z.number().min(20, fa.trends.weightRange).max(300, fa.trends.weightRange),
+      z.number().min(20, fa.weight.weightRange).max(300, fa.weight.weightRange),
     ),
   regularity: z.enum(regularityOptions),
   cycleLength: z
@@ -85,6 +86,9 @@ export default function ProfileScreen() {
   const navigation = useNavigation();
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
+  const [notificationRefreshError, setNotificationRefreshError] = useState<
+    string | null
+  >(null);
   const {
     control,
     handleSubmit,
@@ -112,6 +116,8 @@ export default function ProfileScreen() {
       notifyPeriodDayOf: user.notifyPeriodDayOf,
       notifyPmsDayBefore: user.notifyPmsDayBefore,
       notifyPmsDayOf: user.notifyPmsDayOf,
+      hygieneReminderEnabled: user.hygieneReminderEnabled,
+      hygieneReminderIntervalHours: user.hygieneReminderIntervalHours,
     });
   }, [user]);
 
@@ -159,11 +165,18 @@ export default function ProfileScreen() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: QueryKeys.profile });
       try {
-        await refreshCycleNotifications();
+        await Promise.all([
+          refreshCycleNotifications(),
+          refreshHygieneReminderNotifications(),
+        ]);
+        setNotificationRefreshError(null);
+        Toast({ text: fa.common.saved });
       } catch (error) {
-        console.error("Could not refresh cycle notifications", error);
+        console.error("Could not refresh notifications", error);
+        setNotificationRefreshError(
+          error instanceof Error ? error.message : String(error),
+        );
       }
-      Toast({ text: fa.common.saved });
     },
   });
 
@@ -177,7 +190,11 @@ export default function ProfileScreen() {
         user.notifyPeriodDayBefore ||
       notificationSettings.notifyPeriodDayOf !== user.notifyPeriodDayOf ||
       notificationSettings.notifyPmsDayBefore !== user.notifyPmsDayBefore ||
-      notificationSettings.notifyPmsDayOf !== user.notifyPmsDayOf);
+      notificationSettings.notifyPmsDayOf !== user.notifyPmsDayOf ||
+      notificationSettings.hygieneReminderEnabled !==
+        user.hygieneReminderEnabled ||
+      notificationSettings.hygieneReminderIntervalHours !==
+        user.hygieneReminderIntervalHours);
 
   const saveNotificationSettings = () => {
     if (!notificationSettings) return;
@@ -452,6 +469,32 @@ export default function ProfileScreen() {
             }
             disabled={!notificationSettings.cycleNotificationsEnabled}
           />
+          <View style={Styles.separator} />
+          <Text style={Styles.sectionTitle}>
+            {fa.profile.hygieneReminderTitle}
+          </Text>
+          <Text style={Styles.subtitle}>
+            {fa.profile.hygieneReminderDescription}
+          </Text>
+          <SwitchRow
+            label={fa.profile.hygieneReminder}
+            value={notificationSettings.hygieneReminderEnabled}
+            onValueChange={(value) =>
+              updateNotificationSetting("hygieneReminderEnabled", value)
+            }
+          />
+          <ChoiceGroup
+            label={fa.profile.hygieneReminderInterval}
+            options={["2", "3", "4", "6"]}
+            value={String(notificationSettings.hygieneReminderIntervalHours)}
+            onChange={(value) =>
+              updateNotificationSetting(
+                "hygieneReminderIntervalHours",
+                Number(value),
+              )
+            }
+            getLabel={(value) => `${value} ${fa.common.hours}`}
+          />
           {!notificationSettings.cycleNotificationsEnabled ? (
             <Notice tone="neutral">
               {fa.profile.notificationsDisabledHint}
@@ -461,6 +504,13 @@ export default function ProfileScreen() {
             <Text style={{ color: Colors.danger }}>
               {formatMessage(fa.profile.notificationsSaveFailed, {
                 error: notificationMutation.error.message,
+              })}
+            </Text>
+          ) : null}
+          {notificationRefreshError ? (
+            <Text style={{ color: Colors.danger }}>
+              {formatMessage(fa.profile.notificationsSaveFailed, {
+                error: notificationRefreshError,
               })}
             </Text>
           ) : null}

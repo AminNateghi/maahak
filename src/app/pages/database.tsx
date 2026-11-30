@@ -16,6 +16,8 @@ import { medicationReminders } from "@/db/schema";
 import fa from "@/i18n/fa.json";
 import { refreshCycleNotifications } from "@/lib/cycle-notifications";
 import {
+  cancelHygieneReminderNotifications,
+  refreshHygieneReminderNotifications,
   removeAllReminderNotifications,
   syncReminderNotifications,
 } from "@/lib/notifications";
@@ -194,6 +196,7 @@ export default function DatabaseScreen() {
       let notificationSyncFailed = false;
       try {
         await removeAllReminderNotifications();
+        await cancelHygieneReminderNotifications();
         const reminder = await db
           .select({ id: medicationReminders.id })
           .from(medicationReminders);
@@ -203,7 +206,21 @@ export default function DatabaseScreen() {
         notificationSyncFailed = results.some(
           (result) => result.status === "rejected",
         );
-        await refreshCycleNotifications();
+        const cycleRefreshResults = await Promise.allSettled([
+          refreshCycleNotifications(),
+          refreshHygieneReminderNotifications(),
+        ]);
+        for (const result of cycleRefreshResults) {
+          if (result.status === "rejected") {
+            console.error(
+              "Cycle or hygiene reminder refresh after restore failed",
+              result.reason,
+            );
+          }
+        }
+        notificationSyncFailed ||= cycleRefreshResults.some(
+          (result) => result.status === "rejected",
+        );
       } catch (error) {
         console.error("Reminder notification sync after restore failed", error);
         notificationSyncFailed = true;

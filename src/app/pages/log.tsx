@@ -29,13 +29,21 @@ export default function DailyLogScreen() {
   const [date, setDate] = useState(params.date ?? today);
   const [mood, setMood] = useState<string>("");
   const [symptoms, setSymptoms] = useState<SymptomName[]>([]);
+  const [symptomIntensity, setSymptomIntensity] = useState("0");
   const [note, setNote] = useState("");
   const { data: existing } = useQuery({
     queryKey: QueryKeys.dailyLogsByDate(date),
     queryFn: () => getDailyLog(date),
   });
   const saveMutation = useMutation({
-    mutationFn: () => saveDailyLog({ logDate: date, mood, symptoms, note }),
+    mutationFn: () =>
+      saveDailyLog({
+        logDate: date,
+        mood,
+        symptoms,
+        symptomIntensity: Number(symptomIntensity),
+        note,
+      }),
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: QueryKeys.dailyLogs }),
@@ -75,11 +83,14 @@ export default function DailyLogScreen() {
     setSymptoms(
       existing ? (JSON.parse(existing.symptoms) as SymptomName[]) : [],
     );
+    setSymptomIntensity(String(existing?.symptomIntensity ?? 0));
     setNote(existing?.note ?? "");
   }, [existing]);
 
   useEffect(() => {
-    if (params.date) setDate(params.date <= today ? params.date : today);
+    if (params.date) {
+      setDate(params.date.localeCompare(today) <= 0 ? params.date : today);
+    }
   }, [params.date, today]);
 
   return (
@@ -100,6 +111,23 @@ export default function DailyLogScreen() {
           value={mood}
           onChange={(value) => setMood(value as string)}
         />
+        <Text style={{ color: Colors.muted, fontSize: 12 }}>
+          {fa.log.singleSelect}
+        </Text>
+      </Card>
+      <Card>
+        <ChoiceGroup
+          label={fa.log.symptomIntensity}
+          options={["0", "1", "2", "3", "4", "5"]}
+          value={symptomIntensity}
+          onChange={(value) => setSymptomIntensity(value as string)}
+          getLabel={(value) =>
+            fa.log.intensityLabels[value as "0" | "1" | "2" | "3" | "4" | "5"]
+          }
+        />
+        <Text style={{ color: Colors.muted, fontSize: 12 }}>
+          {fa.log.singleSelect}
+        </Text>
       </Card>
       {Object.entries(symptomGroups).map(([group, options]) => (
         <Card key={group}>
