@@ -1,5 +1,5 @@
 import { Tabs } from "expo-router";
-import { CalendarIcon, HomeIcon } from "lucide-react-native";
+import { CalendarIcon, HomeIcon, ShareIcon } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import fa from "@/i18n/fa.json";
 import { Text } from "@/ui";
@@ -92,11 +92,11 @@ export default function TabLayout() {
                 color: focused ? Colors.primaryDark : Colors.muted,
               }}
             >
-              {fa.tabs.calendar}
+              {fa.tabs.share}
             </Text>
           ),
           tabBarIcon: ({ color, size, focused }) => (
-            <CalendarIcon
+            <ShareIcon
               size={size}
               strokeWidth={focused ? 2 : 1}
               color={focused ? Colors.primaryDark : Colors.muted}
