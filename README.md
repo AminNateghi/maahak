@@ -1,3 +1,15 @@
+## English
+
+A fully offline application for tracking your menstrual cycle, including period end dates, symptoms and their severity, daily moods, and cycle length trends. It features reminders for changing sanitary pads or tampons, medication reminders, a history of your weight and blood pressure, and calculations for ovulation days and PMS. Available in Persian for the Android operating system.
+
+![Expo](https://img.shields.io/badge/Expo-0B132B?style=flat&logo=expo&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=flat&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-3A687D?style=flat&logo=sqlite&logoColor=white)
+![DrizzleORM](https://img.shields.io/badge/-DrizzleORM-194506?logo=drizzle)&nbsp;
+![ReactQuery](https://img.shields.io/badge/-ReactQuery-F47321?logo=reactquery&logoColor=white)&nbsp;
+![Zod](https://img.shields.io/badge/Zod-3178C6?style=flat&logo=zod&logoColor=white)
+
 # ماهک
 
 اپلیکیشن کاملا آفلاین ثبت چرخه قاعدگی، تاریخ پایان پریود، علائم و شدت آن‌ها، حس‌وحال روزانه، روند طول سیکل، یادآوری تعویض نوار یا تامپون، یادآوری داروها، تاریخچه وزن و فشار خون، و محاسبه روز‌های تخمک‌گذاری و PMS. کاملا فارسی و برای سیستم عامل اندروید.
