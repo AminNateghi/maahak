@@ -1,6 +1,6 @@
 import Constants from "expo-constants";
 import { router, useNavigation } from "expo-router";
-import { ArrowRightIcon, ShareIcon } from "lucide-react-native";
+import { ArrowRightIcon, HistoryIcon, ShareIcon } from "lucide-react-native";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { Image, Linking, Pressable, StyleSheet, View } from "react-native";
 import fa from "@/i18n/fa.json";
@@ -26,7 +26,12 @@ export default function AboutScreen() {
       headerRight: () => (
         <IconButton icon={<ArrowRightIcon />} onPress={() => router.back()} />
       ),
-      headerLeft: () => <></>,
+      headerLeft: () => (
+        <IconButton
+          icon={<HistoryIcon />}
+          onPress={() => router.navigate("/pages/changelog")}
+        />
+      ),
     });
   }, [navigation]);
 

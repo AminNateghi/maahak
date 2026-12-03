@@ -73,11 +73,6 @@ export default function MenuScreen() {
             onPress={() => router.navigate("/pages/about")}
           />
           <MenuItem
-            title={fa.drawer.changes}
-            description={fa.drawer.changesPrompt}
-            onPress={() => router.navigate("/pages/changelog")}
-          />
-          <MenuItem
             title={fa.drawer.database}
             description={fa.drawer.databasePrompt}
             onPress={() => router.navigate("/pages/database")}
