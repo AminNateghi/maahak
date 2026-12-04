@@ -6,6 +6,7 @@ import { Image, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { captureRef } from "react-native-view-shot";
 import fa from "@/i18n/fa.json";
 import { Button, IconButton, Page, Text, Toast } from "@/ui";
+import { useFontFamily } from "@/ui/font-context";
 import { Colors, Styles } from "@/ui/theme";
 
 const FIGURES = [
@@ -53,6 +54,7 @@ const MODES: { label: string; value: ModeType }[] = [
 
 export default function ShareScreen() {
   const navigation = useNavigation();
+  const { fontFamily } = useFontFamily();
   const pictureRef = useRef<ComponentRef<typeof View>>(null);
   const [mode, setMode] = useState<ModeType>("figure");
   const [figureIndex, setFigureIndex] = useState(1);
@@ -196,7 +198,7 @@ export default function ShareScreen() {
               placeholderTextColor={Colors.muted}
               textAlign="right"
               value={message}
-              style={styles.messageInput}
+              style={[styles.messageInput, { fontFamily }]}
             />
           </View>
         </View>
@@ -384,7 +386,6 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: Colors.white,
     color: Colors.ink,
-    fontFamily: "Vazirmatn",
     textAlignVertical: "top",
   },
   colorOptions: {

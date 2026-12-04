@@ -1,6 +1,7 @@
 import { Text as RNText, type TextProps } from "react-native";
-import { Styles } from "./theme";
+import { useFontFamily } from "./font-context";
 
 export function Text({ style, ...props }: TextProps) {
-  return <RNText style={[Styles.text, style]} {...props} />;
+  const { fontFamily } = useFontFamily();
+  return <RNText style={[{ fontFamily }, style]} {...props} />;
 }

@@ -1,4 +1,5 @@
 import { integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { DEFAULT_FONT_FAMILY, type FontFamily } from "@/lib/fonts";
 
 export const profile = sqliteTable("profile", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -13,6 +14,10 @@ export const profile = sqliteTable("profile", {
   premenstrualExperience: text("premenstrual_experience").notNull(),
   pregnancyIntent: text("pregnancy_intent").notNull(),
   healthConditions: text("health_conditions").notNull(),
+  fontFamily: text("font_family")
+    .$type<FontFamily>()
+    .notNull()
+    .default(DEFAULT_FONT_FAMILY),
   cycleNotificationsEnabled: integer("cycle_notifications_enabled", {
     mode: "boolean",
   })

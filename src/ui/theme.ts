@@ -26,9 +26,6 @@ export const Styles = StyleSheet.create({
     direction: "rtl",
     paddingBottom: 100,
   },
-  text: {
-    fontFamily: "Vazirmatn",
-  },
   content: {
     padding: 20,
     paddingBottom: 44,
@@ -63,8 +60,6 @@ export const Styles = StyleSheet.create({
     color: Colors.ink,
     fontSize: 16,
     fontWeight: "bold",
-
-    fontFamily: "Vazirmatn",
   },
   label: {
     color: Colors.ink,
@@ -84,7 +79,6 @@ export const Styles = StyleSheet.create({
     paddingHorizontal: 14,
     color: Colors.ink,
     backgroundColor: Colors.white,
-    fontFamily: "Vazirmatn",
   },
   button: {
     minHeight: 50,
@@ -122,5 +116,4 @@ export const Styles = StyleSheet.create({
 
 export const ScreenStyle = {
   headerShadowVisible: false,
-  headerTitleStyle: { fontFamily: "Vazirmatn" },
 };

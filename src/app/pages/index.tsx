@@ -64,6 +64,11 @@ export default function MenuScreen() {
             description={fa.drawer.medicinePrompt}
             onPress={() => router.navigate("/pages/medicine")}
           />
+          <MenuItem
+            title={fa.drawer.settings}
+            description={fa.drawer.settingsPrompt}
+            onPress={() => router.navigate("/pages/settings")}
+          />
 
           <View style={Styles.separator} />
 

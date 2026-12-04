@@ -2,6 +2,7 @@ import dayjs from "dayjs";
 import { desc, eq } from "drizzle-orm";
 import fa from "@/i18n/fa.json";
 import { inclusiveDaysBetween, parseIsoDate, toIsoDate } from "@/lib/dates";
+import type { FontFamily } from "@/lib/fonts";
 import { db } from "./client";
 import {
   bloodPressureEntries,
@@ -91,6 +92,20 @@ export async function updateProfileDetails(
     }
 
     await tx.update(profile).set(value).where(eq(profile.id, current.id));
+  });
+}
+
+export async function updateProfileFontFamily(fontFamily: FontFamily) {
+  await db.transaction(async (tx) => {
+    const [current] = await tx.select().from(profile).limit(1);
+    if (!current) {
+      throw new Error("Profile not found");
+    }
+
+    await tx
+      .update(profile)
+      .set({ fontFamily })
+      .where(eq(profile.id, current.id));
   });
 }
 

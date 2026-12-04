@@ -15,6 +15,7 @@ import {
 import { jalaliDateLabel, toIsoDate, toPersianDigits } from "@/lib/dates";
 import { QueryKeys } from "@/lib/query-keys";
 import { Card, Notice, Page, Text } from "@/ui";
+import { useFontFamily } from "@/ui/font-context";
 import { IconButton } from "@/ui/icon-button";
 import { Colors, Styles } from "@/ui/theme";
 
@@ -23,6 +24,7 @@ const chartHeight = 180;
 
 export default function TrendsScreen() {
   const navigation = useNavigation();
+  const { fontFamily } = useFontFamily();
 
   const { data: user } = useQuery({
     queryKey: QueryKeys.profile,
@@ -79,6 +81,7 @@ export default function TrendsScreen() {
         {cycleLengths.length ? (
           <>
             <TrendLineChart
+              fontFamily={fontFamily}
               values={cycleLengths.map((entry) => ({
                 key: entry.startDate,
                 label: jalaliDateLabel(
@@ -147,6 +150,7 @@ export default function TrendsScreen() {
         {intensityEntries.length ? (
           <>
             <TrendLineChart
+              fontFamily={fontFamily}
               values={intensityEntries}
               minValue={0}
               maxValue={5}
@@ -204,11 +208,13 @@ export default function TrendsScreen() {
 }
 
 function TrendLineChart({
+  fontFamily,
   values,
   minValue,
   maxValue,
   referenceValue,
 }: {
+  fontFamily: string;
   values: { key: string; label: string; value: number }[];
   minValue?: number;
   maxValue?: number;
@@ -274,7 +280,7 @@ function TrendLineChart({
             fill={Colors.muted}
             fontSize="9"
             textAnchor="middle"
-            fontFamily="Vazirmatn"
+            fontFamily={fontFamily}
           >
             {label}
           </SvgText>
@@ -285,7 +291,7 @@ function TrendLineChart({
         y="13"
         fill={Colors.muted}
         fontSize="10"
-        fontFamily="Vazirmatn"
+        fontFamily={fontFamily}
       >
         {toPersianDigits(maximum)}
       </SvgText>
@@ -294,7 +300,7 @@ function TrendLineChart({
         y={chartHeight - 36}
         fill={Colors.muted}
         fontSize="10"
-        fontFamily="Vazirmatn"
+        fontFamily={fontFamily}
       >
         {toPersianDigits(minimum)}
       </SvgText>

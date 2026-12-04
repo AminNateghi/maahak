@@ -8,12 +8,14 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import fa from "@/i18n/fa.json";
 import { Text } from "@/ui";
+import { useFontFamily } from "@/ui/font-context";
 import { Colors } from "@/ui/theme";
 
 const TAB_BAR_CONTENT_HEIGHT = 60;
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
+  const { fontFamily } = useFontFamily();
 
   return (
     <Tabs
@@ -24,7 +26,7 @@ export default function TabLayout() {
         headerShadowVisible: false,
         headerTintColor: Colors.ink,
         headerTitleStyle: {
-          fontFamily: "Vazirmatn",
+          fontFamily,
           fontSize: 16,
           fontWeight: "bold",
         },
@@ -36,7 +38,7 @@ export default function TabLayout() {
         tabBarLabelStyle: {
           fontSize: 12,
           fontWeight: 500,
-          fontFamily: "Vazirmatn",
+          fontFamily,
         },
       }}
     >

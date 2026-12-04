@@ -1,7 +1,10 @@
 import { Tabs } from "expo-router";
+import { useFontFamily } from "@/ui/font-context";
 import { Colors } from "@/ui/theme";
 
 export default function TabLayout() {
+  const { fontFamily } = useFontFamily();
+
   return (
     <Tabs
       screenOptions={{
@@ -12,7 +15,7 @@ export default function TabLayout() {
         headerTintColor: Colors.ink,
         headerTitleAlign: "center",
         headerTitleStyle: {
-          fontFamily: "Vazirmatn",
+          fontFamily,
           fontSize: 16,
           fontWeight: "bold",
         },
@@ -33,6 +36,7 @@ export default function TabLayout() {
       <Tabs.Screen name="about" />
       <Tabs.Screen name="changelog" />
       <Tabs.Screen name="database" />
+      <Tabs.Screen name="settings" />
     </Tabs>
   );
 }

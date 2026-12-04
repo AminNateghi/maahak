@@ -49,6 +49,8 @@
     "bloodPressurePrompt": "ثبت و بررسی فشار خون",
     "medicine": "یادآوری داروها",
     "medicinePrompt": "مدیریت و یادآوری داروها",
+    "settings": "تنظیمات",
+    "settingsPrompt": "تغییر قلم برنامه",
     "profilePrompt": "نمایش مشخصاتت وتنظیمات اعلان‌ها",
     "about": "معرفی",
     "aboutPrompt": "توضیحی درمورد برنامه",
@@ -75,6 +77,14 @@
     "kilograms": "کیلوگرم",
     "notRecorded": "ذخیره نشده",
     "jalaliDate": "تاریخ شمسی"
+  },
+  "settings": {
+    "title": "تنظیمات",
+    "fontTitle": "قلم برنامه",
+    "fontDescription": "قلم دلخواهت رو انتخاب کن",
+    "fontSample": "ماهک، متن نمونه چگپژ ۳۴۵ تومن ",
+    "fontSaveError": "ذخیره قلم انجام نشد. دوباره تلاش کن.",
+    "fontLoadError": "تنظیم قلم بارگذاری نشد."
   },
   "dateWheel": {
     "months": [

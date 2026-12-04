@@ -5,7 +5,7 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import {
   initialWindowMetrics,
@@ -20,7 +20,8 @@ import {
   refreshMedicationNotifications,
 } from "@/lib/notifications";
 import { queryClient } from "@/lib/query";
-import { Text, Toast } from "@/ui";
+import { Toast } from "@/ui";
+import { FontProvider } from "@/ui/font-context";
 import { Colors } from "@/ui/theme";
 
 SplashScreen.preventAutoHideAsync();
@@ -29,7 +30,11 @@ export default function RootLayout() {
   const migration = useMigrations(db, migrations);
 
   const [loaded] = useFonts({
-    Vazirmatn: require("@/assets/fonts/Vazirmatn-VariableFont_wght.ttf"),
+    Vazirmatn: require("@/assets/fonts/vazirmatn/Vazirmatn_wght.ttf"),
+    Mikhak: require("@/assets/fonts/mikhak/Mikhak-wght.ttf"),
+    Messiri: require("@/assets/fonts/messiri/ElMessiri-VariableFont_wght.ttf"),
+    Ario: require("@/assets/fonts/ario/Ario-Dots1.ttf"),
+    Alan: require("@/assets/fonts/alan/AlanSans-VariableFont_wght.ttf"),
   });
 
   useEffect(() => {
@@ -101,7 +106,9 @@ export default function RootLayout() {
       >
         <QueryClientProvider client={queryClient}>
           <StatusBar style="auto" animated />
-          <Stack screenOptions={{ headerShown: false }} />
+          <FontProvider>
+            <Stack screenOptions={{ headerShown: false }} />
+          </FontProvider>
         </QueryClientProvider>
       </SafeAreaProvider>
     </KeyboardProvider>

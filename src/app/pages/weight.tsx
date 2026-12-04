@@ -25,6 +25,7 @@ import {
   Toast,
 } from "@/ui";
 import { ConfirmationDialog } from "@/ui/confirmation-dialog";
+import { useFontFamily } from "@/ui/font-context";
 import { IconButton } from "@/ui/icon-button";
 import { Colors, Styles } from "@/ui/theme";
 
@@ -33,6 +34,7 @@ const chartHeight = 180;
 
 export default function TrendsScreen() {
   const navigation = useNavigation();
+  const { fontFamily } = useFontFamily();
   const queryClient = useQueryClient();
   const [deleteDialog, setDeleteDialog] = useState<{
     id: number;
@@ -170,7 +172,7 @@ export default function TrendsScreen() {
                 y="13"
                 fill={Colors.muted}
                 fontSize="10"
-                fontFamily="Vazirmatn"
+                fontFamily={fontFamily}
               >
                 {toPersianDigits(max.toFixed(1))}
               </SvgText>
@@ -179,7 +181,7 @@ export default function TrendsScreen() {
                 y={chartHeight - 34}
                 fill={Colors.muted}
                 fontSize="10"
-                fontFamily="Vazirmatn"
+                fontFamily={fontFamily}
               >
                 {toPersianDigits(min.toFixed(1))}
                 <Text>kg</Text>

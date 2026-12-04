@@ -1,0 +1,1 @@
+ALTER TABLE `profile` ADD `font_family` text DEFAULT 'Vazirmatn' NOT NULL;
