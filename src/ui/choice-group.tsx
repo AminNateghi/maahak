@@ -1,4 +1,5 @@
 import { Pressable, View } from "react-native";
+import { toPersianDigits } from "@/lib/dates";
 import { Text } from "./text";
 import { Colors, Styles } from "./theme";
 
@@ -55,7 +56,7 @@ export function ChoiceGroup<T extends string>({
                   textAlign: "center",
                 }}
               >
-                {getLabel ? getLabel(option) : option}
+                {getLabel ? toPersianDigits(getLabel(option)) : option}
               </Text>
             </Pressable>
           );

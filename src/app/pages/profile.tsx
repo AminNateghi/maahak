@@ -2,34 +2,17 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useNavigation } from "expo-router";
 import { ArrowRightIcon } from "lucide-react-native";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { Controller, type SubmitHandler, useForm } from "react-hook-form";
 import { View } from "react-native";
 import { z } from "zod";
-import {
-  type CycleNotificationSettings,
-  getProfile,
-  updateCycleNotificationSettings,
-  updateProfileDetails,
-} from "@/db/repository";
+import { getProfile, updateProfileDetails } from "@/db/repository";
 import fa from "@/i18n/fa.json";
 import { formatMessage } from "@/i18n/format";
 import { refreshCycleNotifications } from "@/lib/cycle-notifications";
 import { jalaliDateLabel, toPersianDigits } from "@/lib/dates";
-import { refreshHygieneReminderNotifications } from "@/lib/notifications";
 import { QueryKeys } from "@/lib/query-keys";
-import {
-  Button,
-  Card,
-  ChoiceGroup,
-  Field,
-  Notice,
-  Page,
-  SwitchRow,
-  Text,
-  TimeField,
-  Toast,
-} from "@/ui";
+import { Button, Card, ChoiceGroup, Field, Page, Text } from "@/ui";
 import DeleteAllRecords from "@/ui/delete-all-records";
 import { IconButton } from "@/ui/icon-button";
 import { Colors, Styles } from "@/ui/theme";
@@ -86,9 +69,6 @@ export default function ProfileScreen() {
   const navigation = useNavigation();
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
-  const [notificationRefreshError, setNotificationRefreshError] = useState<
-    string | null
-  >(null);
   const {
     control,
     handleSubmit,
@@ -103,23 +83,6 @@ export default function ProfileScreen() {
     queryKey: QueryKeys.profile,
     queryFn: getProfile,
   });
-
-  const [notificationSettings, setNotificationSettings] =
-    useState<CycleNotificationSettings | null>(null);
-
-  useEffect(() => {
-    if (!user) return;
-    setNotificationSettings({
-      cycleNotificationsEnabled: user.cycleNotificationsEnabled,
-      cycleReminderTime: user.cycleReminderTime,
-      notifyPeriodDayBefore: user.notifyPeriodDayBefore,
-      notifyPeriodDayOf: user.notifyPeriodDayOf,
-      notifyPmsDayBefore: user.notifyPmsDayBefore,
-      notifyPmsDayOf: user.notifyPmsDayOf,
-      hygieneReminderEnabled: user.hygieneReminderEnabled,
-      hygieneReminderIntervalHours: user.hygieneReminderIntervalHours,
-    });
-  }, [user]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -158,57 +121,6 @@ export default function ProfileScreen() {
       setEditing(false);
     },
   });
-
-  const notificationMutation = useMutation({
-    mutationFn: (value: CycleNotificationSettings) =>
-      updateCycleNotificationSettings(value),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: QueryKeys.profile });
-      try {
-        await Promise.all([
-          refreshCycleNotifications(),
-          refreshHygieneReminderNotifications(),
-        ]);
-        setNotificationRefreshError(null);
-        Toast({ text: fa.common.saved });
-      } catch (error) {
-        console.error("Could not refresh notifications", error);
-        setNotificationRefreshError(
-          error instanceof Error ? error.message : String(error),
-        );
-      }
-    },
-  });
-
-  const notificationsDirty =
-    !!user &&
-    !!notificationSettings &&
-    (notificationSettings.cycleNotificationsEnabled !==
-      user.cycleNotificationsEnabled ||
-      notificationSettings.cycleReminderTime !== user.cycleReminderTime ||
-      notificationSettings.notifyPeriodDayBefore !==
-        user.notifyPeriodDayBefore ||
-      notificationSettings.notifyPeriodDayOf !== user.notifyPeriodDayOf ||
-      notificationSettings.notifyPmsDayBefore !== user.notifyPmsDayBefore ||
-      notificationSettings.notifyPmsDayOf !== user.notifyPmsDayOf ||
-      notificationSettings.hygieneReminderEnabled !==
-        user.hygieneReminderEnabled ||
-      notificationSettings.hygieneReminderIntervalHours !==
-        user.hygieneReminderIntervalHours);
-
-  const saveNotificationSettings = () => {
-    if (!notificationSettings) return;
-    notificationMutation.mutate(notificationSettings);
-  };
-
-  function updateNotificationSetting<K extends keyof CycleNotificationSettings>(
-    key: K,
-    value: CycleNotificationSettings[K],
-  ) {
-    setNotificationSettings((current) =>
-      current ? { ...current, [key]: value } : current,
-    );
-  }
 
   const startEditing = () => {
     if (!user) return;
@@ -410,117 +322,6 @@ export default function ProfileScreen() {
               <Button title={fa.common.edit} secondary onPress={startEditing} />
             </>
           )}
-        </Card>
-      ) : null}
-
-      {!editing && notificationSettings ? (
-        <Card>
-          <Text style={Styles.sectionTitle}>
-            {fa.profile.notificationsTitle}
-          </Text>
-          <Text style={Styles.subtitle}>
-            {fa.profile.notificationsDescription}
-          </Text>
-          <SwitchRow
-            label={fa.profile.cycleNotifications}
-            value={notificationSettings.cycleNotificationsEnabled}
-            onValueChange={(value) =>
-              updateNotificationSetting("cycleNotificationsEnabled", value)
-            }
-          />
-          <TimeField
-            label={fa.profile.notificationsTime}
-            value={notificationSettings.cycleReminderTime}
-            onChange={(time) =>
-              updateNotificationSetting("cycleReminderTime", time)
-            }
-            disabled={!notificationSettings.cycleNotificationsEnabled}
-          />
-          <View style={Styles.separator} />
-          <SwitchRow
-            label={fa.profile.periodDayBefore}
-            value={notificationSettings.notifyPeriodDayBefore}
-            onValueChange={(value) =>
-              updateNotificationSetting("notifyPeriodDayBefore", value)
-            }
-            disabled={!notificationSettings.cycleNotificationsEnabled}
-          />
-          <SwitchRow
-            label={fa.profile.periodDayOf}
-            value={notificationSettings.notifyPeriodDayOf}
-            onValueChange={(value) =>
-              updateNotificationSetting("notifyPeriodDayOf", value)
-            }
-            disabled={!notificationSettings.cycleNotificationsEnabled}
-          />
-          <SwitchRow
-            label={fa.profile.pmsDayBefore}
-            value={notificationSettings.notifyPmsDayBefore}
-            onValueChange={(value) =>
-              updateNotificationSetting("notifyPmsDayBefore", value)
-            }
-            disabled={!notificationSettings.cycleNotificationsEnabled}
-          />
-          <SwitchRow
-            label={fa.profile.pmsDayOf}
-            value={notificationSettings.notifyPmsDayOf}
-            onValueChange={(value) =>
-              updateNotificationSetting("notifyPmsDayOf", value)
-            }
-            disabled={!notificationSettings.cycleNotificationsEnabled}
-          />
-          <View style={Styles.separator} />
-          <Text style={Styles.sectionTitle}>
-            {fa.profile.hygieneReminderTitle}
-          </Text>
-          <Text style={Styles.subtitle}>
-            {fa.profile.hygieneReminderDescription}
-          </Text>
-          <SwitchRow
-            label={fa.profile.hygieneReminder}
-            value={notificationSettings.hygieneReminderEnabled}
-            onValueChange={(value) =>
-              updateNotificationSetting("hygieneReminderEnabled", value)
-            }
-          />
-          <ChoiceGroup
-            label={fa.profile.hygieneReminderInterval}
-            options={["2", "3", "4", "6"]}
-            value={String(notificationSettings.hygieneReminderIntervalHours)}
-            onChange={(value) =>
-              updateNotificationSetting(
-                "hygieneReminderIntervalHours",
-                Number(value),
-              )
-            }
-            getLabel={(value) => `${value} ${fa.common.hours}`}
-          />
-          {!notificationSettings.cycleNotificationsEnabled ? (
-            <Notice tone="neutral">
-              {fa.profile.notificationsDisabledHint}
-            </Notice>
-          ) : null}
-          {notificationMutation.error ? (
-            <Text style={{ color: Colors.danger }}>
-              {formatMessage(fa.profile.notificationsSaveFailed, {
-                error: notificationMutation.error.message,
-              })}
-            </Text>
-          ) : null}
-          {notificationRefreshError ? (
-            <Text style={{ color: Colors.danger }}>
-              {formatMessage(fa.profile.notificationsSaveFailed, {
-                error: notificationRefreshError,
-              })}
-            </Text>
-          ) : null}
-          <Button
-            title={
-              notificationMutation.isPending ? fa.common.saving : fa.common.save
-            }
-            disabled={!notificationsDirty || notificationMutation.isPending}
-            onPress={saveNotificationSettings}
-          />
         </Card>
       ) : null}
 
