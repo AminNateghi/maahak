@@ -24,6 +24,12 @@ jobs:
       contents: read
 
     steps:
+      - name: Check Maven & Gradle reachability
+        run: |
+          curl -I -s --max-time 20 https://repo.maven.apache.org/maven2/ || true
+          curl -I -s --max-time 20 https://plugins.gradle.org/m2/ || true
+          curl -I -s --max-time 20 https://dl.google.com/dl/android/maven2/ || true
+
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
