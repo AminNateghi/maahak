@@ -2,7 +2,14 @@ import { router, useNavigation } from "expo-router";
 import * as Sharing from "expo-sharing";
 import { MenuIcon } from "lucide-react-native";
 import { type ComponentRef, useLayoutEffect, useRef, useState } from "react";
-import { Image, Pressable, StyleSheet, TextInput, View } from "react-native";
+import {
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from "react-native";
 import { captureRef } from "react-native-view-shot";
 import fa from "@/i18n/fa.json";
 import { Button, IconButton, Page, Text, Toast } from "@/ui";
@@ -25,6 +32,14 @@ const FIGURES = [
   {
     id: "figure-4",
     source: require("./../../../assets/images/figures/figure-4.png"),
+  },
+  {
+    id: "figure-5",
+    source: require("./../../../assets/images/figures/figure-5.png"),
+  },
+  {
+    id: "figure-6",
+    source: require("./../../../assets/images/figures/figure-6.png"),
   },
 ] as const;
 
@@ -173,21 +188,27 @@ export default function ShareScreen() {
       )}
 
       {mode === "message" && (
-        <View style={styles.messageOptions}>
-          {fa.share.messages.map((preset) => (
-            <Pressable
-              key={preset}
-              accessibilityRole="button"
-              accessibilityState={{ selected: message === preset }}
-              onPress={() => setMessage(preset)}
-              style={[
-                styles.messageOption,
-                message === preset && styles.optionSelected,
-              ]}
-            >
-              <Text style={styles.messageOptionText}>{preset}</Text>
-            </Pressable>
-          ))}
+        <>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.carousel}
+          >
+            {fa.share.messages.map((preset) => (
+              <Pressable
+                key={preset}
+                accessibilityRole="button"
+                accessibilityState={{ selected: message === preset }}
+                onPress={() => setMessage(preset)}
+                style={[
+                  styles.messageOption,
+                  message === preset && styles.optionSelected,
+                ]}
+              >
+                <Text style={styles.messageOptionText}>{preset}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
           <View style={styles.customMessage}>
             <Text style={Styles.label}>{fa.share.customMessage}</Text>
             <TextInput
@@ -201,7 +222,7 @@ export default function ShareScreen() {
               style={[styles.messageInput, { fontFamily }]}
             />
           </View>
-        </View>
+        </>
       )}
 
       {mode === "backgroundColor" && (
@@ -289,6 +310,10 @@ const styles = StyleSheet.create({
     height: 220,
     resizeMode: "contain",
   },
+  carousel: {
+    flexDirection: "row",
+    gap: 12,
+  },
   watermark: {
     position: "absolute",
     bottom: 14,
@@ -358,14 +383,11 @@ const styles = StyleSheet.create({
     borderColor: Colors.primary,
     borderWidth: 1,
   },
-  messageOptions: {
-    gap: 8,
-  },
   messageOption: {
-    minHeight: 44,
+    height: 44,
     justifyContent: "center",
-    padding: 10,
     borderWidth: 1,
+    paddingHorizontal: 22,
     borderColor: Colors.border,
     borderRadius: 12,
     backgroundColor: Colors.white,
