@@ -1,4 +1,5 @@
-name: Build and Release Android APK
+
+name: Build and Release Android APKs
 
 on:
   push:
@@ -10,10 +11,10 @@ permissions:
 
 jobs:
   # ==========================================
-  # JOB 1: BUILD AND SIGN APK
+  # JOB 1: BUILD AND SIGN ABI-SPECIFIC APKs
   # ==========================================
   build:
-    name: Build Signed APK
+    name: Build Signed APKs
     runs-on: ubuntu-26.04
     timeout-minutes: 60
 
@@ -79,8 +80,70 @@ jobs:
           android sdk list --beta --all
           android sdk install --beta platforms/android-37 build-tools/37.0.0
 
+      # ==========================================
+      # GENERATE AND CONFIGURE ANDROID PROJECT
+      # ==========================================
+
       - name: Generate Android project
         run: pnpm exec expo prebuild --platform android --clean
+
+      - name: Configure ABI-specific APK splits
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          gradle_file = Path("android/app/build.gradle")
+
+          if not gradle_file.is_file():
+              raise SystemExit(f"Missing generated Gradle file: {gradle_file}")
+
+          content = gradle_file.read_text()
+
+          if re.search(r"\bsplits\s*\{\s*abi\s*\{", content, re.S):
+              raise SystemExit(
+                  "ABI splits already exist in build.gradle. "
+                  "Check the existing configuration to avoid duplicate settings."
+              )
+
+          match = re.search(
+              r"(?m)^([ \t]*)android\s*\{\s*$",
+              content
+          )
+
+          if not match:
+              raise SystemExit("Could not find the android { } block.")
+
+          indent = match.group(1)
+
+          addition = (
+              f"{indent}android {{\n"
+              f"{indent}    splits {{\n"
+              f"{indent}        abi {{\n"
+              f"{indent}            enable true\n"
+              f"{indent}            reset()\n"
+              f'{indent}            include "armeabi-v7a", "arm64-v8a", "x86", "x86_64"\n'
+              f"{indent}            universalApk false\n"
+              f"{indent}        }}\n"
+              f"{indent}    }}\n"
+          )
+
+          content = content[:match.start()] + addition + content[match.end():]
+          gradle_file.write_text(content)
+
+          print("Configured ABI splits:")
+          print("  - armeabi-v7a")
+          print("  - arm64-v8a")
+          print("  - x86")
+          print("  - x86_64")
+          PY
+
+      # ==========================================
+      # SIGNING
+      # ==========================================
 
       - name: Restore release keystore
         env:
@@ -89,11 +152,17 @@ jobs:
           set -euo pipefail
           umask 077
           mkdir -p android/app
+
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode \
             > android/app/release-key.jks
+
           test -s android/app/release-key.jks
 
-      - name: Build Release APK
+      # ==========================================
+      # BUILD ALL FOUR ARCHITECTURES
+      # ==========================================
+
+      - name: Build Release APKs
         working-directory: android
         env:
           ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android/app/release-key.jks
@@ -101,27 +170,94 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          set -euo pipefail
+
           chmod +x gradlew
-          ./gradlew :app:assembleRelease --stacktrace
+
+          ./gradlew :app:assembleRelease \
+            -PreactNativeArchitectures=armeabi-v7a,arm64-v8a,x86,x86_64 \
+            --stacktrace
+
+      # ==========================================
+      # CLEANUP
+      # ==========================================
 
       - name: Remove signing key
         if: always()
         run: |
           rm -f android/app/release-key.jks
 
-      - name: Rename APK
+      # ==========================================
+      # RENAME APK FILES
+      # ==========================================
+
+      - name: Rename APKs
         shell: bash
         run: |
+          set -euo pipefail
+
           VERSION="${GITHUB_REF_NAME#v}"
-          APK="android/app/build/outputs/apk/release/app-release.apk"
+          APK_DIR="android/app/build/outputs/apk/release"
 
-          test -s "$APK"
-          mv "$APK" "maahak_v${VERSION}.apk"
+          shopt -s nullglob
+          APKS=("$APK_DIR"/*.apk)
 
-      - name: Upload APK artifact
+          if [[ ${#APKS[@]} -ne 4 ]]; then
+            echo "Expected exactly 4 APK files, found ${#APKS[@]}"
+            ls -lah "$APK_DIR" || true
+            exit 1
+          fi
+
+          for APK in "${APKS[@]}"; do
+            FILENAME="${APK##*/}"
+
+            case "${FILENAME,,}" in
+              *armeabi-v7a*release*.apk)
+                ABI="armeabi-v7a"
+                ;;
+              *arm64-v8a*release*.apk)
+                ABI="arm64-v8a"
+                ;;
+              *x86_64*release*.apk)
+                ABI="x86_64"
+                ;;
+              *x86*release*.apk)
+                ABI="x86"
+                ;;
+              *)
+                echo "Unknown APK architecture: $FILENAME"
+                exit 1
+                ;;
+            esac
+
+            OUTPUT="maahak_v${VERSION}_${ABI}.apk"
+
+            mv "$APK" "$OUTPUT"
+
+            echo "Created: $OUTPUT"
+          done
+
+          # Verify every expected architecture exists.
+
+          for ABI in armeabi-v7a arm64-v8a x86 x86_64; do
+            FILE="maahak_v${VERSION}_${ABI}.apk"
+
+            if [[ ! -s "$FILE" ]]; then
+              echo "Missing APK: $FILE"
+              exit 1
+            fi
+          done
+
+          echo "All four architecture APKs generated successfully."
+
+      # ==========================================
+      # UPLOAD ARTIFACTS
+      # ==========================================
+
+      - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: android-release-apk
+          name: android-release-apks
           path: maahak_v*.apk
           if-no-files-found: error
           retention-days: 7
@@ -129,6 +265,7 @@ jobs:
   # ==========================================
   # JOB 2: PUBLISH GITHUB RELEASE
   # ==========================================
+
   release:
     name: Publish GitHub Release
     runs-on: ubuntu-26.04
@@ -138,10 +275,10 @@ jobs:
       contents: write
 
     steps:
-      - name: Download APK artifact
+      - name: Download APK artifacts
         uses: actions/download-artifact@v4
         with:
-          name: android-release-apk
+          name: android-release-apks
           path: release-assets
 
       - name: Publish GitHub Release
