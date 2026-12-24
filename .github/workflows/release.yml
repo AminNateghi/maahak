@@ -118,6 +118,7 @@ jobs:
       # BUILD ALL FOUR ARCHITECTURES
       # ==========================================
      
+
       - name: Build Release APKs
         working-directory: android
         shell: bash
@@ -139,21 +140,46 @@ jobs:
             x86 \
             x86_64
           do
-            echo "Building: $ABI"
+            echo "======================================"
+            echo "Building APK for $ABI"
+            echo "======================================"
 
+            # Remove previous architecture build.
             ./gradlew clean
 
+            # Build the selected architecture.
             ./gradlew :app:assembleRelease \
               "-PreactNativeArchitectures=${ABI}" \
               --stacktrace
 
             APK="app/build/outputs/apk/release/app-release.apk"
 
-            test -s "$APK"
+            if [[ ! -s "$APK" ]]; then
+              echo "ERROR: APK missing for $ABI"
+              exit 1
+            fi
 
-            cp "$APK" \
-              "${GITHUB_WORKSPACE}/maahak_v${VERSION}_${ABI}.apk"
-          done     
+            # Save immediately outside the Android build directory.
+            OUTPUT="${GITHUB_WORKSPACE}/maahak_v${VERSION}_${ABI}.apk"
+
+            cp "$APK" "$OUTPUT"
+
+            echo "Created: $OUTPUT"
+
+          done
+
+          echo "======================================"
+          echo "Verifying all APKs"
+          echo "======================================"
+
+          ls -lh "${GITHUB_WORKSPACE}"/maahak_v*.apk
+
+          for ABI in armeabi-v7a arm64-v8a x86 x86_64; do
+            test -s "${GITHUB_WORKSPACE}/maahak_v${VERSION}_${ABI}.apk"
+          done
+
+          echo "All four APKs generated successfully."
+    
 
 
       # ==========================================
@@ -165,69 +191,7 @@ jobs:
         run: |
           rm -f android/app/release-key.jks
 
-      # ==========================================
-      # RENAME APK FILES
-      # ==========================================
-
-      - name: Rename APKs
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          VERSION="${GITHUB_REF_NAME#v}"
-          APK_DIR="android/app/build/outputs/apk/release"
-
-          shopt -s nullglob
-          APKS=("$APK_DIR"/*.apk)
-
-          if [[ ${#APKS[@]} -ne 4 ]]; then
-            echo "Expected exactly 4 APK files, found ${#APKS[@]}"
-            ls -lah "$APK_DIR" || true
-            exit 1
-          fi
-
-          for APK in "${APKS[@]}"; do
-            FILENAME="${APK##*/}"
-
-            case "${FILENAME,,}" in
-              *armeabi-v7a*release*.apk)
-                ABI="armeabi-v7a"
-                ;;
-              *arm64-v8a*release*.apk)
-                ABI="arm64-v8a"
-                ;;
-              *x86_64*release*.apk)
-                ABI="x86_64"
-                ;;
-              *x86*release*.apk)
-                ABI="x86"
-                ;;
-              *)
-                echo "Unknown APK architecture: $FILENAME"
-                exit 1
-                ;;
-            esac
-
-            OUTPUT="maahak_v${VERSION}_${ABI}.apk"
-
-            mv "$APK" "$OUTPUT"
-
-            echo "Created: $OUTPUT"
-          done
-
-          # Verify every expected architecture exists.
-
-          for ABI in armeabi-v7a arm64-v8a x86 x86_64; do
-            FILE="maahak_v${VERSION}_${ABI}.apk"
-
-            if [[ ! -s "$FILE" ]]; then
-              echo "Missing APK: $FILE"
-              exit 1
-            fi
-          done
-
-          echo "All four architecture APKs generated successfully."
-
+    
       # ==========================================
       # UPLOAD ARTIFACTS
       # ==========================================
