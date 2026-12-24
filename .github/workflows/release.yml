@@ -87,60 +87,6 @@ jobs:
       - name: Generate Android project
         run: pnpm exec expo prebuild --platform android --clean
 
-      - name: Configure ABI-specific APK splits
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-
-          gradle_file = Path("android/app/build.gradle")
-
-          if not gradle_file.is_file():
-              raise SystemExit(f"Missing generated Gradle file: {gradle_file}")
-
-          content = gradle_file.read_text()
-
-          if re.search(r"\bsplits\s*\{\s*abi\s*\{", content, re.S):
-              raise SystemExit(
-                  "ABI splits already exist in build.gradle. "
-                  "Check the existing configuration to avoid duplicate settings."
-              )
-
-          match = re.search(
-              r"(?m)^([ \t]*)android\s*\{\s*$",
-              content
-          )
-
-          if not match:
-              raise SystemExit("Could not find the android { } block.")
-
-          indent = match.group(1)
-
-          addition = (
-              f"{indent}android {{\n"
-              f"{indent}    splits {{\n"
-              f"{indent}        abi {{\n"
-              f"{indent}            enable true\n"
-              f"{indent}            reset()\n"
-              f'{indent}            include "armeabi-v7a", "arm64-v8a", "x86", "x86_64"\n'
-              f"{indent}            universalApk false\n"
-              f"{indent}        }}\n"
-              f"{indent}    }}\n"
-          )
-
-          content = content[:match.start()] + addition + content[match.end():]
-          gradle_file.write_text(content)
-
-          print("Configured ABI splits:")
-          print("  - armeabi-v7a")
-          print("  - arm64-v8a")
-          print("  - x86")
-          print("  - x86_64")
-          PY
-
       # ==========================================
       # SIGNING
       # ==========================================
@@ -161,9 +107,10 @@ jobs:
       # ==========================================
       # BUILD ALL FOUR ARCHITECTURES
       # ==========================================
-
+     
       - name: Build Release APKs
         working-directory: android
+        shell: bash
         env:
           ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android/app/release-key.jks
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -174,9 +121,46 @@ jobs:
 
           chmod +x gradlew
 
-          ./gradlew :app:assembleRelease \
-            -PreactNativeArchitectures=armeabi-v7a,arm64-v8a,x86,x86_64 \
-            --stacktrace
+          VERSION="${GITHUB_REF_NAME#v}"
+
+          # Build one APK for each Android architecture.
+          for ABI in \
+            armeabi-v7a \
+            arm64-v8a \
+            x86 \
+            x86_64
+          do
+            echo "======================================"
+            echo "Building Android APK for: $ABI"
+            echo "======================================"
+
+            # Clean previous architecture build.
+            ./gradlew clean
+
+            # Compile only the selected architecture.
+            ./gradlew :app:assembleRelease \
+              "-PreactNativeArchitectures=${ABI}" \
+              --stacktrace
+
+            APK="app/build/outputs/apk/release/app-release.apk"
+
+            if [[ ! -s "$APK" ]]; then
+              echo "ERROR: APK not generated for $ABI"
+              exit 1
+            fi
+
+            # Copy APK to the workspace with its architecture name.
+            OUTPUT="${GITHUB_WORKSPACE}/maahak_v${VERSION}_${ABI}.apk"
+
+            cp "$APK" "$OUTPUT"
+
+            echo "Successfully generated: $OUTPUT"
+          done
+
+          echo "======================================"
+          echo "All architecture builds completed."
+          echo "======================================"
+
 
       # ==========================================
       # CLEANUP
